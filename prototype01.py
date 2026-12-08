@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 
@@ -13,13 +12,16 @@ st.set_page_config(
 )
 
 # =====================================================
-# DESIGN
+# DESIGN - READABLE GREEN AND WHITE THEME
 # =====================================================
 
 st.markdown("""
 <style>
-    .stApp {
-        background-color: #F7F9F8;
+    /* Main application */
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background-color: #F7F9F8 !important;
+        color: #203B31 !important;
     }
 
     .block-container {
@@ -27,42 +29,97 @@ st.markdown("""
         padding-bottom: 3rem;
     }
 
-    h1, h2, h3 {
-        color: #203B31;
+    /* Main headings */
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4 {
+        color: #203B31 !important;
+        opacity: 1 !important;
     }
 
-    div[data-testid="stMetric"] {
-        background: white;
+    /* Main text */
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] {
+        color: #40594D !important;
+        opacity: 1 !important;
+    }
+
+    [data-testid="stMain"] strong {
+        color: #203B31 !important;
+    }
+
+    .subtitle {
+        color: #64766B !important;
+        font-size: 16px;
+    }
+
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #203B31 !important;
+    }
+
+    [data-testid="stSidebar"] * {
+        color: #FFFFFF !important;
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF !important;
         padding: 18px;
         border: 1px solid #E4EAE5;
         border-radius: 12px;
     }
 
-    .subtitle {
-        color: #75847B;
-        font-size: 15px;
+    [data-testid="stMetric"] label,
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricDelta"] {
+        color: #203B31 !important;
+        opacity: 1 !important;
     }
 
+    /* Information cards */
     .info-card {
-        background: white;
+        background-color: #FFFFFF;
+        color: #203B31 !important;
         padding: 20px;
         border: 1px solid #E4EAE5;
         border-radius: 12px;
     }
 
+    .info-card div {
+        color: #203B31 !important;
+    }
+
     .small-label {
-        color: #75847B;
+        color: #64766B !important;
         font-size: 13px;
     }
 
     .big-number {
-        color: #426B50;
+        color: #426B50 !important;
         font-size: 34px;
         font-weight: 700;
     }
 
+    /* Tables */
+    [data-testid="stDataFrame"],
+    [data-testid="stTable"] {
+        background-color: #FFFFFF !important;
+    }
+
+    /* Progress bar */
     .stProgress > div > div > div > div {
-        background-color: #548466;
+        background-color: #548466 !important;
+    }
+
+    /* Inputs */
+    [data-testid="stSelectbox"] label,
+    [data-testid="stCheckbox"] label {
+        color: #203B31 !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -82,78 +139,53 @@ project_stage = "Design"
 # =====================================================
 
 requirements = pd.DataFrame([
-    [
-        "Energy Efficiency",
-        "Met",
-        "Energy Performance Report",
-        "Energy performance evidence is available."
-    ],
-    [
-        "Sustainable Materials",
-        "Needs Review",
-        "Environmental Product Declarations (EPDs)",
-        "Environmental information for selected materials requires review."
-    ],
-    [
-        "Whole-Life Carbon",
-        "Needs Review",
-        "Whole-Life Carbon Assessment",
-        "The project's whole-life carbon evidence requires further review."
-    ],
-    [
-        "Water Management",
-        "Met",
-        "Water Management Plan",
-        "Supporting water management information is available."
-    ],
-    [
-        "Indoor Environmental Quality",
-        "Missing Evidence",
-        "Indoor Air Quality Report",
-        "Supporting evidence has not yet been provided."
-    ],
-    [
-        "Resource Efficiency",
-        "Met",
-        "Resource Management Plan",
-        "Resource management information is available."
-    ],
-    [
-        "Construction Waste",
-        "Met",
-        "Waste Management Plan",
-        "Waste management documentation is available."
-    ],
-    [
-        "Building Adaptability",
-        "Met",
-        "Design Documentation",
-        "Relevant design documentation is available."
-    ],
-    [
-        "Site Sustainability",
-        "Met",
-        "Site Assessment",
-        "Site assessment information is available."
-    ],
-    [
-        "Circular Economy",
-        "Needs Review",
-        "Material Reuse Strategy",
-        "Evidence of material reuse and circularity requires further review."
-    ],
-    [
-        "Energy Monitoring",
-        "Met",
-        "Energy Monitoring Concept",
-        "The monitoring concept is available."
-    ],
-    [
-        "Environmental Impact",
-        "Met",
-        "Environmental Assessment",
-        "Environmental assessment information is available."
-    ]
+    ["Energy Efficiency", "Met",
+     "Energy Performance Report",
+     "Energy performance evidence is available."],
+
+    ["Sustainable Materials", "Needs Review",
+     "Environmental Product Declarations (EPDs)",
+     "Environmental information for selected materials requires review."],
+
+    ["Whole-Life Carbon", "Needs Review",
+     "Whole-Life Carbon Assessment",
+     "The project's whole-life carbon evidence requires further review."],
+
+    ["Water Management", "Met",
+     "Water Management Plan",
+     "Supporting water management information is available."],
+
+    ["Indoor Environmental Quality", "Missing Evidence",
+     "Indoor Air Quality Report",
+     "Supporting evidence has not yet been provided."],
+
+    ["Resource Efficiency", "Met",
+     "Resource Management Plan",
+     "Resource management information is available."],
+
+    ["Construction Waste", "Met",
+     "Waste Management Plan",
+     "Waste management documentation is available."],
+
+    ["Building Adaptability", "Met",
+     "Design Documentation",
+     "Relevant design documentation is available."],
+
+    ["Site Sustainability", "Met",
+     "Site Assessment",
+     "Site assessment information is available."],
+
+    ["Circular Economy", "Needs Review",
+     "Material Reuse Strategy",
+     "Evidence of material reuse and circularity requires further review."],
+
+    ["Energy Monitoring", "Met",
+     "Energy Monitoring Concept",
+     "The monitoring concept is available."],
+
+    ["Environmental Impact", "Met",
+     "Environmental Assessment",
+     "Environmental assessment information is available."]
 ], columns=[
     "Requirement",
     "Status",
@@ -167,78 +199,41 @@ requirements = pd.DataFrame([
 # =====================================================
 
 documents = pd.DataFrame([
-    [
-        "Energy Performance Report",
-        "Energy",
-        "Available",
-        "Energy Efficiency"
-    ],
-    [
-        "Water Management Plan",
-        "Water",
-        "Available",
-        "Water Management"
-    ],
-    [
-        "Resource Management Plan",
-        "Resources",
-        "Available",
-        "Resource Efficiency"
-    ],
-    [
-        "Waste Management Plan",
-        "Waste",
-        "Available",
-        "Construction Waste"
-    ],
-    [
-        "Design Documentation",
-        "Design",
-        "Available",
-        "Building Adaptability"
-    ],
-    [
-        "Site Assessment",
-        "Site",
-        "Available",
-        "Site Sustainability"
-    ],
-    [
-        "Energy Monitoring Concept",
-        "Energy",
-        "Available",
-        "Energy Monitoring"
-    ],
-    [
-        "Environmental Assessment",
-        "Environment",
-        "Available",
-        "Environmental Impact"
-    ],
-    [
-        "Environmental Product Declarations (EPDs)",
-        "Materials",
-        "Missing",
-        "Sustainable Materials"
-    ],
-    [
-        "Whole-Life Carbon Assessment",
-        "Carbon",
-        "Missing",
-        "Whole-Life Carbon"
-    ],
-    [
-        "Indoor Air Quality Report",
-        "Indoor Environment",
-        "Missing",
-        "Indoor Environmental Quality"
-    ],
-    [
-        "Material Reuse Strategy",
-        "Circularity",
-        "Missing",
-        "Circular Economy"
-    ]
+    ["Energy Performance Report", "Energy", "Available",
+     "Energy Efficiency"],
+
+    ["Water Management Plan", "Water", "Available",
+     "Water Management"],
+
+    ["Resource Management Plan", "Resources", "Available",
+     "Resource Efficiency"],
+
+    ["Waste Management Plan", "Waste", "Available",
+     "Construction Waste"],
+
+    ["Design Documentation", "Design", "Available",
+     "Building Adaptability"],
+
+    ["Site Assessment", "Site", "Available",
+     "Site Sustainability"],
+
+    ["Energy Monitoring Concept", "Energy", "Available",
+     "Energy Monitoring"],
+
+    ["Environmental Assessment", "Environment", "Available",
+     "Environmental Impact"],
+
+    ["Environmental Product Declarations (EPDs)", "Materials",
+     "Missing", "Sustainable Materials"],
+
+    ["Whole-Life Carbon Assessment", "Carbon", "Missing",
+     "Whole-Life Carbon"],
+
+    ["Indoor Air Quality Report", "Indoor Environment",
+     "Missing", "Indoor Environmental Quality"],
+
+    ["Material Reuse Strategy", "Circularity",
+     "Missing", "Circular Economy"]
 ], columns=[
     "Document",
     "Category",
@@ -258,18 +253,8 @@ projects = pd.DataFrame({
         "Hamburg Green Housing",
         "Frankfurt Commercial Building"
     ],
-    "Framework": [
-        "DGNB",
-        "QNG",
-        "DGNB",
-        "EPBD"
-    ],
-    "Stage": [
-        "Design",
-        "Planning",
-        "Construction",
-        "Design"
-    ],
+    "Framework": ["DGNB", "QNG", "DGNB", "EPBD"],
+    "Stage": ["Design", "Planning", "Construction", "Design"],
     "Status": [
         "In Review",
         "In Progress",
@@ -284,7 +269,11 @@ projects = pd.DataFrame({
 # =====================================================
 
 met_count = (requirements["Status"] == "Met").sum()
-review_count = (requirements["Status"] == "Needs Review").sum()
+
+review_count = (
+    requirements["Status"] == "Needs Review"
+).sum()
+
 missing_count = (
     requirements["Status"] == "Missing Evidence"
 ).sum()
@@ -346,8 +335,6 @@ if page == "Dashboard":
 
     st.write("")
 
-    # PROJECT INFORMATION
-
     st.markdown("### Project Information")
 
     col1, col2, col3 = st.columns(3)
@@ -366,40 +353,22 @@ if page == "Dashboard":
 
     st.divider()
 
-    # SUSTAINABILITY REQUIREMENTS
-
     st.markdown("### Sustainability Assessment")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric(
-        "Requirements Assessed",
-        len(requirements)
-    )
-
-    col2.metric(
-        "Requirements Met",
-        int(met_count)
-    )
-
-    col3.metric(
-        "Needs Review",
-        int(review_count)
-    )
-
-    col4.metric(
-        "Missing Evidence",
-        int(missing_count)
-    )
+    col1.metric("Requirements Assessed", len(requirements))
+    col2.metric("Requirements Met", int(met_count))
+    col3.metric("Needs Review", int(review_count))
+    col4.metric("Missing Evidence", int(missing_count))
 
     st.caption(
-        "Requirement status: 8 met · 3 need review · "
-        "1 missing evidence."
+        f"Requirement status: {met_count} met · "
+        f"{review_count} need review · "
+        f"{missing_count} missing evidence."
     )
 
     st.write("")
-
-    # REQUIREMENTS AND DOCUMENTATION
 
     left, right = st.columns([1.5, 1])
 
@@ -408,10 +377,7 @@ if page == "Dashboard":
         st.markdown("### Requirement Overview")
 
         st.dataframe(
-            requirements[[
-                "Requirement",
-                "Status"
-            ]],
+            requirements[["Requirement", "Status"]],
             use_container_width=True,
             hide_index=True
         )
@@ -443,13 +409,10 @@ if page == "Dashboard":
         st.progress(document_coverage)
 
         st.warning(
-            f"{missing_documents_count} supporting documents "
-            "are missing."
+            f"{missing_documents_count} supporting documents are missing."
         )
 
     st.divider()
-
-    # ITEMS REQUIRING ATTENTION
 
     st.markdown("### Items Requiring Attention")
 
@@ -608,26 +571,13 @@ elif page == "Documentation":
         unsafe_allow_html=True
     )
 
-    # DOCUMENTATION SUMMARY
-
     st.markdown("### Documentation Overview")
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric(
-        "Total Documents",
-        len(documents)
-    )
-
-    col2.metric(
-        "Available",
-        int(available_count)
-    )
-
-    col3.metric(
-        "Missing",
-        int(missing_documents_count)
-    )
+    col1.metric("Total Documents", len(documents))
+    col2.metric("Available", int(available_count))
+    col3.metric("Missing", int(missing_documents_count))
 
     st.progress(document_coverage)
 
@@ -638,8 +588,6 @@ elif page == "Documentation":
 
     st.divider()
 
-    # DOCUMENT FILTERS
-
     st.markdown("### Project Documentation")
 
     col1, col2 = st.columns(2)
@@ -648,11 +596,7 @@ elif page == "Documentation":
 
         selected_status = st.selectbox(
             "Document Status",
-            [
-                "All Documents",
-                "Available",
-                "Missing"
-            ]
+            ["All Documents", "Available", "Missing"]
         )
 
     with col2:
@@ -686,8 +630,6 @@ elif page == "Documentation":
 
     st.divider()
 
-    # MISSING DOCUMENTS
-
     st.markdown("### Outstanding Documentation")
 
     missing_documents = documents[
@@ -704,9 +646,7 @@ elif page == "Documentation":
 
                 st.markdown(f"**{item['Document']}**")
 
-                st.caption(
-                    f"Category: {item['Category']}"
-                )
+                st.caption(f"Category: {item['Category']}")
 
                 st.caption(
                     f"Related requirement: {item['Related Requirement']}"
@@ -763,8 +703,6 @@ elif page == "Material Alternatives":
         ]
     )
 
-    # ILLUSTRATIVE MATERIAL OPTIONS
-
     if material_category == "Structural Materials":
 
         options = [
@@ -799,10 +737,7 @@ elif page == "Material Alternatives":
 
     comparison = pd.DataFrame(
         options,
-        columns=[
-            "Material Option",
-            "Option Type"
-        ]
+        columns=["Material Option", "Option Type"]
     )
 
     comparison["Environmental Impact"] = "To be assessed"
@@ -837,10 +772,7 @@ elif page == "Material Alternatives":
 
         st.markdown("**Environmental considerations**")
 
-        st.checkbox(
-            "Embodied carbon",
-            key="material_carbon"
-        )
+        st.checkbox("Embodied carbon", key="material_carbon")
 
         st.checkbox(
             "Recycled or renewable content",
@@ -866,10 +798,7 @@ elif page == "Material Alternatives":
             key="material_construction"
         )
 
-        st.checkbox(
-            "Material costs",
-            key="material_cost"
-        )
+        st.checkbox("Material costs", key="material_cost")
 
     st.info(
         "This conceptual view illustrates how Compliance Autopilot "
@@ -907,20 +836,9 @@ elif page == "Reports":
 
         st.markdown("### Requirement Status")
 
-        st.metric(
-            "Requirements Met",
-            int(met_count)
-        )
-
-        st.metric(
-            "Needs Review",
-            int(review_count)
-        )
-
-        st.metric(
-            "Missing Evidence",
-            int(missing_count)
-        )
+        st.metric("Requirements Met", int(met_count))
+        st.metric("Needs Review", int(review_count))
+        st.metric("Missing Evidence", int(missing_count))
 
     with right:
 
