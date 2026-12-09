@@ -15,7 +15,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# SHARED PROJECT DATA
+# SHARED PROJECT DATA: every section reads these same records.
 PROJECT = {"name":"Munich Residential Building","framework":"DGNB","stage":"Design"}
 
 requirements = pd.DataFrame([
@@ -55,7 +55,7 @@ projects = pd.DataFrame([
 ["Frankfurt Commercial Building","EPBD","Design","In Review"]
 ],columns=["Project","Framework","Stage","Status"])
 
-# Illustrative material relationships
+# Illustrative links between material, requirement, and supporting document.
 material_catalog = {
 "Conventional Concrete (CEM I)":{
 "requirement":"Sustainable Materials","document":"Environmental Product Declarations (EPDs)",
@@ -122,7 +122,10 @@ if page == "Dashboard":
     with left:
         st.markdown("### Requirements Requiring Attention")
         for _,r in requirements[requirements.Status!="Met"].iterrows():
-            st.warning(r.Requirement) if r.Status=="Needs Review" else st.error(r.Requirement)
+            if r.Status == "Needs Review":
+                st.warning(r.Requirement)
+            else:
+                st.error(r.Requirement)
     with right:
         st.markdown("### Missing Documentation")
         for name in documents[documents.Status=="Missing"].Document:
