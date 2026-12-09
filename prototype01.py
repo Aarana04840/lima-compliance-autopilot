@@ -686,75 +686,135 @@ elif page == "Supplier Comparison":
 elif page == "Decision Reports":
     st.title("Sustainable Material Decision Reports")
     st.markdown(
-        '<p class="subtitle">Compare how different types of information may influence '
+        '<p class="subtitle">Compare how environmental-only information and '
+        'combined environmental, financial and compliance information may influence '
         'a developer’s decision to approve a sustainable material.</p>',
         unsafe_allow_html=True
     )
     st.info(
-        "Prototype for Assumption 3 — Decision Influence. Compare Report A and Report B "
-        "and consider which one would be more useful when approving a material option."
+        "Prototype for Assumption 3 — Decision Influence. Participants compare two "
+        "versions of a material decision report. The examples are illustrative and "
+        "do not represent verified project outcomes."
     )
 
     material_for_report = st.selectbox(
         "Material option",
-        ["Low-carbon Concrete", "Wood Fibre Insulation", "High-performance Triple-Glazed Windows"]
+        ["Low-carbon Concrete", "Wood Fibre Insulation", "High-performance Triple-Glazed Windows"],
+        key="decision_report_material"
     )
 
     st.divider()
+    st.markdown("### Compare the two decision reports")
     col_a, col_b = st.columns(2)
 
     with col_a:
-        st.markdown("### Report A")
-        st.markdown("**Environmental benefits**")
-        st.write(f"**Option:** {material_for_report}")
-        st.write("• Potential reduction in environmental impact compared with a conventional option.")
-        st.write("• Environmental product information can support material evaluation.")
-        st.write("• Supports the project's sustainability objectives.")
-        st.success("Focus: environmental performance")
+        with st.container(border=True):
+            st.markdown("### Report A")
+            st.markdown("**Environmental benefits only**")
+            st.markdown(f"**Material option:** {material_for_report}")
+            st.divider()
+            st.markdown("**Environmental performance**")
+            st.write("• Potential reduction in environmental impact compared with a conventional alternative.")
+            st.write("• Environmental Product Declaration (EPD) can provide product-level environmental information.")
+            st.write("• Supports the project's sustainability objectives.")
+            st.divider()
+            st.markdown("**Information provided**")
+            st.write("Environmental benefits and product information.")
+            st.success("Focus: environmental performance")
 
     with col_b:
-        st.markdown("### Report B")
-        st.markdown("**Environmental + financial + compliance information**")
-        st.write(f"**Option:** {material_for_report}")
-        st.write("• Potential environmental benefits and product documentation.")
-        st.write("• Illustrative lifecycle cost considerations for project evaluation.")
-        st.write("• Relevant certification criteria to investigate, such as DGNB or QNG.")
-        st.write("• Possible funding routes or eligibility criteria to verify before relying on them.")
-        st.success("Focus: whole-project decision information")
+        with st.container(border=True):
+            st.markdown("### Report B")
+            st.markdown("**Environmental + financial + compliance information**")
+            st.markdown(f"**Material option:** {material_for_report}")
+            st.divider()
+            st.markdown("**Environmental performance**")
+            st.write("• Potential environmental benefits and product documentation.")
+            st.divider()
+            st.markdown("**Financial considerations**")
+            st.write("• Initial purchase cost compared with the conventional alternative.")
+            st.write("• Potential maintenance, replacement and whole-life cost considerations.")
+            st.divider()
+            st.markdown("**Certification and funding considerations**")
+            st.write("• Relevant DGNB or QNG criteria to investigate for the project.")
+            st.write("• Potential funding programmes and eligibility conditions to verify.")
+            st.divider()
+            st.markdown("**Technical considerations**")
+            st.write("• Technical suitability and project requirements still need to be checked.")
+            st.success("Focus: whole-project decision information")
 
     st.caption(
-        "The reports are conceptual examples. No actual emissions savings, lifecycle costs, "
-        "certification outcome or funding eligibility are calculated or guaranteed."
+        "Both reports are conceptual examples. No actual emissions savings, prices, "
+        "lifecycle costs, certification outcomes or funding eligibility are calculated "
+        "or guaranteed. The information shown in Report B represents categories of "
+        "information a future version of the tool could provide."
     )
 
     st.divider()
     st.markdown("### Decision feedback")
+    st.write(
+        "Imagine you are responsible for approving this material for the construction project."
+    )
+
+    decision_role = st.selectbox(
+        "Which role best describes your perspective?",
+        ["Property developer", "Construction company", "Architect", "Property manager", "Other"],
+        key="decision_role"
+    )
+
     preferred_report = st.radio(
-        "Which report would make you more likely to approve the sustainable material option?",
-        ["Report A — Environmental benefits only",
-         "Report B — Environmental, financial and compliance information",
-         "Neither report"]
+        "After comparing both reports, which would be more useful when deciding whether to approve the material?",
+        [
+            "Report A — Environmental benefits only",
+            "Report B — Environmental, financial and compliance information",
+            "Neither report"
+        ],
+        key="preferred_decision_report"
     )
+
     influence = st.radio(
-        "Would the additional information in Report B influence your approval decision?",
+        "Would the additional financial and compliance information in Report B influence your approval decision?",
         ["Yes", "Maybe", "No"],
-        horizontal=True
+        horizontal=True,
+        key="decision_influence"
     )
+
+    most_influential = st.multiselect(
+        "Which additional information would matter most to your decision?",
+        [
+            "Initial material cost",
+            "Whole-life costs (maintenance and replacement)",
+            "Potential certification contribution (e.g. DGNB or QNG)",
+            "Potential funding opportunities and eligibility",
+            "Technical suitability",
+            "Environmental performance"
+        ],
+        key="decision_information_priorities"
+    )
+
     explanation = st.text_area(
-        "Why would this information influence your decision?",
-        placeholder="Explain what information you would need before approving the material..."
+        "Why would this information influence your decision? What would you still need to know before approving the material?",
+        placeholder="Explain which information would help you make or justify the approval decision...",
+        key="decision_explanation"
     )
 
     if st.button("Submit decision feedback", type="primary"):
         st.session_state["decision_feedback"] = {
+            "material": material_for_report,
+            "role": decision_role,
             "preferred_report": preferred_report,
             "influence": influence,
+            "most_influential": most_influential,
             "explanation": explanation
         }
-        st.success("Decision feedback recorded in this prototype session.")
+        st.success(
+            "Decision feedback recorded in this prototype session. "
+            "It is not stored in a permanent database."
+        )
 
     st.caption(
-        "Feedback is held temporarily in the current app session and is not sent to a database."
+        "Testing interface only. Feedback is held temporarily in the current app session "
+        "and is not sent to a database."
     )
 
 # ---------------------------------------------------------
