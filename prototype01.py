@@ -12,16 +12,15 @@ st.set_page_config(
 )
 
 # =====================================================
-# DESIGN - READABLE GREEN AND WHITE THEME
+# DESIGN
 # =====================================================
 
 st.markdown("""
 <style>
-    /* Main application */
     .stApp,
     [data-testid="stAppViewContainer"] {
-        background-color: #F7F9F8 !important;
-        color: #203B31 !important;
+        background-color: #F7F9F8;
+        color: #203B31;
     }
 
     .block-container {
@@ -29,26 +28,23 @@ st.markdown("""
         padding-bottom: 3rem;
     }
 
-    /* Main headings */
     [data-testid="stMain"] h1,
     [data-testid="stMain"] h2,
-    [data-testid="stMain"] h3,
-    [data-testid="stMain"] h4 {
-        color: #203B31 !important;
-        opacity: 1 !important;
+    [data-testid="stMain"] h3 {
+        color: #203B31;
+        opacity: 1;
     }
 
-    /* Main text */
     [data-testid="stMain"] p,
     [data-testid="stMain"] label,
     [data-testid="stMain"] [data-testid="stMarkdownContainer"],
     [data-testid="stMain"] [data-testid="stCaptionContainer"] {
-        color: #40594D !important;
-        opacity: 1 !important;
+        color: #40594D;
+        opacity: 1;
     }
 
     [data-testid="stMain"] strong {
-        color: #203B31 !important;
+        color: #203B31;
     }
 
     .subtitle {
@@ -56,18 +52,16 @@ st.markdown("""
         font-size: 16px;
     }
 
-    /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #203B31 !important;
+        background-color: #203B31;
     }
 
     [data-testid="stSidebar"] * {
         color: #FFFFFF !important;
     }
 
-    /* Metric cards */
     [data-testid="stMetric"] {
-        background-color: #FFFFFF !important;
+        background-color: #FFFFFF;
         padding: 18px;
         border: 1px solid #E4EAE5;
         border-radius: 12px;
@@ -75,23 +69,17 @@ st.markdown("""
 
     [data-testid="stMetric"] label,
     [data-testid="stMetricValue"],
-    [data-testid="stMetricLabel"],
-    [data-testid="stMetricDelta"] {
+    [data-testid="stMetricLabel"] {
         color: #203B31 !important;
-        opacity: 1 !important;
+        opacity: 1;
     }
 
-    /* Information cards */
     .info-card {
         background-color: #FFFFFF;
         color: #203B31 !important;
         padding: 20px;
         border: 1px solid #E4EAE5;
         border-radius: 12px;
-    }
-
-    .info-card div {
-        color: #203B31 !important;
     }
 
     .small-label {
@@ -105,21 +93,13 @@ st.markdown("""
         font-weight: 700;
     }
 
-    /* Tables */
     [data-testid="stDataFrame"],
     [data-testid="stTable"] {
-        background-color: #FFFFFF !important;
+        background-color: #FFFFFF;
     }
 
-    /* Progress bar */
     .stProgress > div > div > div > div {
-        background-color: #548466 !important;
-    }
-
-    /* Inputs */
-    [data-testid="stSelectbox"] label,
-    [data-testid="stCheckbox"] label {
-        color: #203B31 !important;
+        background-color: #548466;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -269,22 +249,11 @@ projects = pd.DataFrame({
 # =====================================================
 
 met_count = (requirements["Status"] == "Met").sum()
+review_count = (requirements["Status"] == "Needs Review").sum()
+missing_count = (requirements["Status"] == "Missing Evidence").sum()
 
-review_count = (
-    requirements["Status"] == "Needs Review"
-).sum()
-
-missing_count = (
-    requirements["Status"] == "Missing Evidence"
-).sum()
-
-available_count = (
-    documents["Status"] == "Available"
-).sum()
-
-missing_documents_count = (
-    documents["Status"] == "Missing"
-).sum()
+available_count = (documents["Status"] == "Available").sum()
+missing_documents_count = (documents["Status"] == "Missing").sum()
 
 document_coverage = available_count / len(documents)
 
@@ -339,17 +308,14 @@ if page == "Dashboard":
 
     col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.markdown("**Project Name**")
-        st.write(project_name)
+    col1.markdown("**Project Name**")
+    col1.write(project_name)
 
-    with col2:
-        st.markdown("**Assessment Framework**")
-        st.write(framework)
+    col2.markdown("**Assessment Framework**")
+    col2.write(framework)
 
-    with col3:
-        st.markdown("**Project Stage**")
-        st.write(project_stage)
+    col3.markdown("**Project Stage**")
+    col3.write(project_stage)
 
     st.divider()
 
@@ -603,9 +569,7 @@ elif page == "Documentation":
 
         selected_category = st.selectbox(
             "Document Category",
-            ["All Categories"] + sorted(
-                documents["Category"].unique()
-            )
+            ["All Categories"] + sorted(documents["Category"].unique())
         )
 
     filtered_documents = documents.copy()
@@ -645,7 +609,6 @@ elif page == "Documentation":
             with col1:
 
                 st.markdown(f"**{item['Document']}**")
-
                 st.caption(f"Category: {item['Category']}")
 
                 st.caption(
@@ -668,15 +631,20 @@ elif page == "Documentation":
 
 elif page == "Material Alternatives":
 
-    st.title("Sustainable Material Alternatives")
+    st.title("Material Assessment")
 
     st.markdown(
-        '<p class="subtitle">Explore potential material alternatives '
-        'and the criteria architects may consider when evaluating them.</p>',
+        '<p class="subtitle">Evaluate selected construction materials '
+        'and explore potential sustainable alternatives.</p>',
         unsafe_allow_html=True
     )
 
-    st.markdown("### Project Context")
+    st.info(
+        "Demonstration prototype: results use predefined illustrative "
+        "data and rules. They are not verified technical assessments."
+    )
+
+    st.markdown("### 1. Project Context")
 
     col1, col2, col3 = st.columns(3)
 
@@ -686,84 +654,180 @@ elif page == "Material Alternatives":
 
     st.divider()
 
-    st.markdown("### Material Selection")
+    st.markdown("### 2. Enter Your Material List")
 
     st.write(
-        "Explore example material options that could be considered "
-        "when reviewing sustainability requirements."
+        "Select the materials currently considered for your project."
     )
 
-    material_category = st.selectbox(
-        "Select material category",
-        [
-            "Structural Materials",
-            "Insulation Materials",
-            "Facade Materials",
-            "Flooring Materials"
-        ]
+    material_options = [
+        "Conventional Concrete (CEM I)",
+        "Mineral Wool Insulation",
+        "Standard Double-Glazed Windows"
+    ]
+
+    selected_materials = st.multiselect(
+        "Materials used in your project",
+        options=material_options,
+        default=["Conventional Concrete (CEM I)"],
+        help="Select one or more materials to evaluate."
     )
 
-    if material_category == "Structural Materials":
-
-        options = [
-            ["Conventional Concrete", "Reference option"],
-            ["Low-carbon Concrete", "Potential alternative"],
-            ["Recycled Aggregate Concrete", "Potential alternative"]
-        ]
-
-    elif material_category == "Insulation Materials":
-
-        options = [
-            ["Mineral Wool", "Reference option"],
-            ["Wood Fibre Insulation", "Potential alternative"],
-            ["Cellulose Insulation", "Potential alternative"]
-        ]
-
-    elif material_category == "Facade Materials":
-
-        options = [
-            ["Conventional Facade System", "Reference option"],
-            ["Recycled-content Facade Panels", "Potential alternative"],
-            ["Timber Facade System", "Potential alternative"]
-        ]
-
-    else:
-
-        options = [
-            ["Conventional Flooring", "Reference option"],
-            ["Recycled-content Flooring", "Potential alternative"],
-            ["Natural Material Flooring", "Potential alternative"]
-        ]
-
-    comparison = pd.DataFrame(
-        options,
-        columns=["Material Option", "Option Type"]
+    generate = st.button(
+        "Generate Preliminary Assessment",
+        type="primary",
+        use_container_width=True
     )
 
-    comparison["Environmental Impact"] = "To be assessed"
-    comparison["Technical Suitability"] = "To be verified"
-    comparison["Cost"] = "To be evaluated"
+    if generate:
+        st.session_state["material_assessment_generated"] = True
+        st.session_state["assessed_materials"] = selected_materials
 
-    st.markdown("### Illustrative Material Comparison")
+    if st.session_state.get("material_assessment_generated", False):
 
-    st.caption(
-        "Conceptual examples only. Environmental impact, technical "
-        "performance and costs require verified product data."
-    )
+        assessed_materials = st.session_state.get(
+            "assessed_materials", []
+        )
 
-    st.dataframe(
-        comparison,
-        use_container_width=True,
-        hide_index=True
-    )
+        if not assessed_materials:
+
+            st.warning("Please select at least one material.")
+
+        else:
+
+            material_data = {
+                "Conventional Concrete (CEM I)": {
+                    "status": "Needs Review",
+                    "evidence": (
+                        "Material-specific EPD should be reviewed."
+                    ),
+                    "alternative": "Low-carbon Concrete",
+                    "effect": (
+                        "Potential reduction in embodied carbon. "
+                        "The actual impact requires verified EPD data."
+                    )
+                },
+
+                "Mineral Wool Insulation": {
+                    "status": "Needs Review",
+                    "evidence": (
+                        "Environmental and technical product data "
+                        "should be checked."
+                    ),
+                    "alternative": "Wood Fibre Insulation",
+                    "effect": (
+                        "Potential renewable-material alternative. "
+                        "Thermal and fire performance must be verified."
+                    )
+                },
+
+                "Standard Double-Glazed Windows": {
+                    "status": "Missing Evidence",
+                    "evidence": (
+                        "Product-specific environmental documentation "
+                        "has not been provided."
+                    ),
+                    "alternative": "High-performance Triple-Glazed Windows",
+                    "effect": (
+                        "Could improve thermal performance, but cost, "
+                        "embodied carbon and project suitability require review."
+                    )
+                }
+            }
+
+            st.divider()
+
+            st.markdown("### 3. Preliminary Assessment Report")
+
+            met = 0
+            review = 0
+            missing = 0
+
+            for material in assessed_materials:
+
+                status = material_data[material]["status"]
+
+                if status == "Met":
+                    met += 1
+                elif status == "Needs Review":
+                    review += 1
+                else:
+                    missing += 1
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric("Green · Met", met)
+            col2.metric("Amber · Needs Review", review)
+            col3.metric("Red · Missing Evidence", missing)
+
+            for material in assessed_materials:
+
+                details = material_data[material]
+
+                with st.container(border=True):
+
+                    st.markdown(f"**{material}**")
+
+                    if details["status"] == "Met":
+                        st.success("GREEN — Met")
+
+                    elif details["status"] == "Needs Review":
+                        st.warning("AMBER — Needs Review")
+
+                    else:
+                        st.error("RED — Missing Evidence")
+
+                    st.caption(
+                        f"Evidence: {details['evidence']}"
+                    )
+
+                    st.markdown("**Suggested material alternative**")
+
+                    st.write(details["alternative"])
+
+                    st.caption(
+                        f"Potential effect: {details['effect']}"
+                    )
+
+            st.divider()
+
+            st.markdown("### 4. Assessment Summary")
+
+            if missing > 0:
+
+                st.error(
+                    "Some selected materials require additional "
+                    "supporting documentation."
+                )
+
+            elif review > 0:
+
+                st.warning(
+                    "Some selected materials require further review "
+                    "before a decision can be made."
+                )
+
+            else:
+
+                st.success(
+                    "No outstanding issues were identified in "
+                    "this illustrative assessment."
+                )
+
+            st.caption(
+                "All statuses, alternatives and effects are illustrative. "
+                "Real assessments would require verified EPDs, product "
+                "specifications, project requirements and cost information. "
+                "This prototype does not provide official certification "
+                "or engineering approval."
+            )
 
     st.divider()
 
     st.markdown("### Evaluation Criteria")
 
     st.write(
-        "Architects could consider the following factors "
-        "when comparing material options."
+        "The proposed assessment considers the following factors:"
     )
 
     col1, col2 = st.columns(2)
@@ -772,16 +836,22 @@ elif page == "Material Alternatives":
 
         st.markdown("**Environmental considerations**")
 
-        st.checkbox("Embodied carbon", key="material_carbon")
+        st.checkbox(
+            "Embodied carbon",
+            value=True,
+            disabled=True
+        )
 
         st.checkbox(
             "Recycled or renewable content",
-            key="material_recycled"
+            value=True,
+            disabled=True
         )
 
         st.checkbox(
             "Environmental Product Declarations",
-            key="material_epd"
+            value=True,
+            disabled=True
         )
 
     with col2:
@@ -790,22 +860,21 @@ elif page == "Material Alternatives":
 
         st.checkbox(
             "Technical performance",
-            key="material_technical"
+            value=True,
+            disabled=True
         )
 
         st.checkbox(
             "Construction requirements",
-            key="material_construction"
+            value=True,
+            disabled=True
         )
 
-        st.checkbox("Material costs", key="material_cost")
-
-    st.info(
-        "This conceptual view illustrates how Compliance Autopilot "
-        "could support architects in exploring material alternatives. "
-        "Actual recommendations would require verified product data "
-        "and project-specific technical assessment."
-    )
+        st.checkbox(
+            "Material costs",
+            value=True,
+            disabled=True
+        )
 
 
 # =====================================================
