@@ -124,16 +124,20 @@ material_catalog = {
 }
 
 # Fictional supplier data for testing the willingness-to-pay assumption.
+# All prices, CO2 values, suppliers and delivery estimates are illustrative.
 supplier_data = pd.DataFrame([
-    ["Low-carbon Concrete", "GreenBuild Materials", "€142 / m³", "Low", "2–3 weeks", "EPD available"],
-    ["Low-carbon Concrete", "EcoConcrete GmbH", "€158 / m³", "Very low", "3–4 weeks", "EPD available"],
-    ["Wood Fibre Insulation", "NaturDämm", "€34 / m²", "Low", "1–2 weeks", "EPD available"],
-    ["Wood Fibre Insulation", "BioBuild Supply", "€39 / m²", "Very low", "2–3 weeks", "EPD available"],
-    ["Triple-Glazed Windows", "Alpine Window Co.", "€420 / unit", "Low", "5–6 weeks", "Technical data available"],
-    ["Triple-Glazed Windows", "NordFenster", "€465 / unit", "Very low", "4–5 weeks", "Technical data available"],
+    ["Low-carbon Concrete", "GreenBuild Materials", "€142 / m³", "180 kg CO₂ / m³", "2–3 weeks", "EPD available", "To be reviewed"],
+    ["Low-carbon Concrete", "EcoConcrete GmbH", "€158 / m³", "145 kg CO₂ / m³", "3–4 weeks", "EPD available", "To be reviewed"],
+    ["Low-carbon Concrete", "EcoMaterials", "€151 / m³", "160 kg CO₂ / m³", "2 weeks", "EPD available", "To be reviewed"],
+    ["Wood Fibre Insulation", "NaturDämm", "€34 / m²", "Low (illustrative)", "1–2 weeks", "EPD available", "To be reviewed"],
+    ["Wood Fibre Insulation", "BioBuild Supply", "€39 / m²", "Very low (illustrative)", "2–3 weeks", "EPD available", "To be reviewed"],
+    ["Wood Fibre Insulation", "EcoPanel GmbH", "€36 / m²", "Low (illustrative)", "2 weeks", "EPD available", "To be reviewed"],
+    ["Triple-Glazed Windows", "Alpine Window Co.", "€420 / unit", "Low (illustrative)", "5–6 weeks", "Technical data available", "To be reviewed"],
+    ["Triple-Glazed Windows", "NordFenster", "€465 / unit", "Very low (illustrative)", "4–5 weeks", "Technical data available", "To be reviewed"],
+    ["Triple-Glazed Windows", "EcoWindow GmbH", "€445 / unit", "Low (illustrative)", "4 weeks", "Technical data available", "To be reviewed"],
 ], columns=[
     "Material", "Illustrative Supplier", "Illustrative Price",
-    "CO₂ Profile", "Estimated Delivery", "Documentation"
+    "CO₂ Profile", "Estimated Delivery", "Documentation", "Technical Check"
 ])
 
 # ---------------------------------------------------------
@@ -513,12 +517,12 @@ elif page == "Supplier Comparison":
     st.title("Sustainable Material Supplier Comparison")
     st.markdown(
         '<p class="subtitle">Compare sustainable material options across price, '
-        'environmental information and delivery considerations.</p>',
+        'environmental information, technical suitability and delivery considerations.</p>',
         unsafe_allow_html=True
     )
     st.info(
-        "Prototype for Assumption 2 — Willingness to Pay. The supplier names, prices, "
-        "delivery estimates and CO₂ profiles below are fictional examples for user testing."
+        "Prototype for Assumption 2 — Willingness to Pay. Supplier names, prices, CO₂ "
+        "values and delivery estimates are fictional examples created for user testing."
     )
 
     material_choice = st.selectbox(
@@ -526,10 +530,68 @@ elif page == "Supplier Comparison":
         sorted(supplier_data.Material.unique()),
         key="supplier_material_choice"
     )
-    comparison = supplier_data[supplier_data.Material == material_choice]
+    comparison = supplier_data[supplier_data.Material == material_choice].copy()
 
     st.markdown("### Supplier options")
     st.dataframe(comparison, use_container_width=True, hide_index=True)
+
+    st.caption(
+        "Illustrative comparison only. Supplier details, prices, environmental values "
+        "and delivery estimates are not real quotations or verified product data."
+    )
+
+    st.divider()
+    st.markdown("### Technical & Approval Check")
+    st.write(
+        "Review the preliminary information below before considering a material for the project."
+    )
+
+    selected_supplier = st.selectbox(
+        "Select a supplier option",
+        comparison["Illustrative Supplier"].tolist(),
+        key="selected_supplier_for_check"
+    )
+    selected_row = comparison[
+        comparison["Illustrative Supplier"] == selected_supplier
+    ].iloc[0]
+
+    check_col1, check_col2, check_col3 = st.columns(3)
+    with check_col1:
+        st.markdown("**Technical requirements**")
+        st.warning("To be reviewed")
+    with check_col2:
+        st.markdown("**Supporting documentation**")
+        if "available" in str(selected_row["Documentation"]).lower():
+            st.success(str(selected_row["Documentation"]))
+        else:
+            st.warning(str(selected_row["Documentation"]))
+    with check_col3:
+        st.markdown("**Project suitability**")
+        st.info("Preliminary review required")
+
+    approval_status = st.selectbox(
+        "Preliminary approval check",
+        ["Pending technical review", "Suitable for further consideration", "Not suitable for this project"],
+        key="supplier_approval_status"
+    )
+    st.caption(
+        "This is a user-led preliminary check, not an engineering approval or certification."
+    )
+
+    st.divider()
+    st.markdown("### Request Binding Offer")
+    st.write(
+        "Would you like to proceed with this supplier based on the information shown?"
+    )
+    if st.button("Request binding offer", type="primary", key="request_binding_offer"):
+        st.session_state["binding_offer_requested"] = {
+            "material": material_choice,
+            "supplier": selected_supplier
+        }
+        st.success(
+            f"Your request for {selected_supplier} has been prepared. "
+            "This is a demonstration only; no actual supplier request has been sent."
+        )
 
     st.divider()
     st.markdown("### What matters most to your project?")
@@ -540,23 +602,55 @@ elif page == "Supplier Comparison":
     )
     st.write(f"**Selected priority:** {priority}")
 
-    st.markdown("### Business value")
+    st.divider()
+    st.markdown("### Business Value & Willingness to Pay")
     st.write(
-        "A comparison tool could help project teams evaluate sustainable alternatives "
-        "without reviewing supplier information separately."
+        "A comparison tool could help project teams evaluate sustainable alternatives, "
+        "review supplier information and reduce the effort involved in checking documentation."
     )
+
     value_rating = st.slider(
-        "How useful would this supplier comparison be for your project?",
+        "How useful would this supplier comparison be for your organisation?",
         min_value=1,
         max_value=5,
         value=3,
         help="1 = Not useful, 5 = Very useful"
     )
+
+    current_process = st.text_area(
+        "How does your organisation currently compare sustainable materials and check compliance documentation?",
+        placeholder="Describe your current process..."
+    )
+
+    existing_costs = st.radio(
+        "Does your organisation currently spend money or employee time on these activities?",
+        ["Yes", "No", "Not sure"],
+        horizontal=True
+    )
+
     willingness = st.radio(
         "Would your organisation consider paying for a tool that provides this type of comparison?",
         ["Yes", "Maybe", "No"],
         horizontal=True
     )
+
+    potential_budget = st.selectbox(
+        "What annual budget could your organisation consider for a tool like Compliance Autopilot?",
+        [
+            "No budget / Would not pay",
+            "Less than €500 per year",
+            "€500–€1,000 per year",
+            "€1,000–€5,000 per year",
+            "More than €5,000 per year",
+            "Not sure"
+        ]
+    )
+
+    replacement_process = st.text_area(
+        "Which existing costs or processes could this solution replace or reduce?",
+        placeholder="For example: manual supplier research, documentation checks, external consultancy..."
+    )
+
     reason = st.text_area(
         "What would make this tool valuable enough for your organisation to pay for?",
         placeholder="Tell us what information or functionality would be most valuable..."
@@ -564,16 +658,26 @@ elif page == "Supplier Comparison":
 
     if st.button("Save feedback", type="primary", key="save_supplier_feedback"):
         st.session_state["supplier_feedback"] = {
+            "material": material_choice,
+            "supplier": selected_supplier,
+            "approval_check": approval_status,
             "priority": priority,
             "usefulness": value_rating,
+            "current_process": current_process,
+            "existing_costs": existing_costs,
             "willingness": willingness,
+            "potential_budget": potential_budget,
+            "replacement_process": replacement_process,
             "reason": reason
         }
-        st.success("Feedback recorded in this prototype session.")
+        st.success(
+            "Feedback recorded in this prototype session. "
+            "It is not stored in a permanent database."
+        )
 
     st.caption(
         "Testing interface only. Feedback is held temporarily in the current app session; "
-        "it is not sent to a database."
+        "it is not sent to a database. All supplier and commercial information is illustrative."
     )
 
 # ---------------------------------------------------------
